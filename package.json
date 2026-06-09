@@ -1,0 +1,8 @@
+{
+  "name": "deep-research",
+  "version": "0.1.0",
+  "description": "Deep Research extension for pi: iterative knowledge-gap research with parallel sub-researchers",
+  "type": "module",
+  "main": "index.ts",
+  "private": true
+}
