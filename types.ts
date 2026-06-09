@@ -194,6 +194,13 @@ export const QUICK_BUDGET: RunBudget = {
 	maxWallClockMinutes: 5,
 };
 
+/**
+ * Last-resort fallback models, used only when no model override is given AND
+ * the surrounding pi session has no active model (rare — e.g. some headless
+ * RPC modes). Normal operation: the extension uses `ctx.model` from the
+ * current pi session, so it inherits whichever provider is already
+ * authenticated. See `orchestrator/resolve-models.ts`.
+ */
 export const DEFAULT_MODELS = {
 	clarifier: { provider: "amazon-bedrock", modelId: "eu.anthropic.claude-haiku-4-5-20251001-v1:0" },
 	brief: { provider: "amazon-bedrock", modelId: "eu.anthropic.claude-haiku-4-5-20251001-v1:0" },

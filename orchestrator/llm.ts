@@ -173,8 +173,11 @@ export function findModel(
 	const m = registry.find(provider, modelId);
 	if (!m) {
 		throw new Error(
-			`Model ${provider}/${modelId} is not available. Configure the provider with \`pi auth login\` ` +
-				`and ensure the model is registered.`,
+			`Model ${provider}/${modelId} is not available in this pi session. ` +
+				`By default deep-research uses the model active in your current pi session — ` +
+				`make sure that provider is authenticated (\`pi auth login\`) and the model is registered. ` +
+				`To pin a different model, pass \`model\` / \`fastModel\` ("provider/modelId") to deep_research, ` +
+				`or set PI_DEEP_RESEARCH_MODEL / PI_DEEP_RESEARCH_FAST_MODEL.`,
 		);
 	}
 	return m;

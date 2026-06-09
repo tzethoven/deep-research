@@ -17,7 +17,6 @@ import { Type } from "typebox";
 import {
 	type DeepResearchDetails,
 	type DeepResearchResult,
-	DEFAULT_MODELS,
 	QUICK_BUDGET,
 	type RunBudget,
 	type RunConfig,
@@ -25,6 +24,7 @@ import {
 	STANDARD_BUDGET,
 } from "./types.js";
 import { runDeepResearch } from "./orchestrator/runDeepResearch.js";
+import { resolveModels } from "./orchestrator/resolve-models.js";
 import { renderCall, renderResult } from "./ui/render.js";
 import { registerSubmitFindingTool } from "./subresearcher/submit-finding-tool.js";
 
@@ -80,6 +80,18 @@ const DeepResearchParams = Type.Object({
 			},
 		),
 	),
+	model: Type.Optional(
+		Type.String({
+			description:
+				"Override the model used by the supervisor / sub-researchers / writer, in 'provider/modelId' form (e.g. 'amazon-bedrock/eu.anthropic.claude-sonnet-4-5-20250929-v1:0'). When unset, deep-research uses the model active in the surrounding pi session — so it inherits whichever provider you're already authenticated with. Also settable via PI_DEEP_RESEARCH_MODEL.",
+		}),
+	),
+	fastModel: Type.Optional(
+		Type.String({
+			description:
+				"Override the model used by the clarifier and brief generator (the 'fast' tier), in 'provider/modelId' form. Falls back to `model` / the session model if unset. Also settable via PI_DEEP_RESEARCH_FAST_MODEL.",
+		}),
+	),
 });
 
 function buildBudget(args: any): RunBudget {
@@ -116,13 +128,18 @@ export default function deepResearchExtension(pi: ExtensionAPI): void {
 
 		async execute(_id, params, signal, onUpdate, ctx) {
 			const budget = buildBudget(params);
+			const models = resolveModels({
+				modelOverride: params.model,
+				fastModelOverride: params.fastModel,
+				sessionModel: ctx.model,
+			});
 			const config: RunConfig = {
 				budget,
-				clarifierModel: DEFAULT_MODELS.clarifier,
-				briefModel: DEFAULT_MODELS.brief,
-				supervisorModel: DEFAULT_MODELS.supervisor,
-				subResearcherModel: DEFAULT_MODELS.subResearcher,
-				writerModel: DEFAULT_MODELS.writer,
+				clarifierModel: models.clarifier,
+				briefModel: models.brief,
+				supervisorModel: models.supervisor,
+				subResearcherModel: models.subResearcher,
+				writerModel: models.writer,
 				outputDir: params.outputDir ?? path.join(ctx.cwd, "deep-research"),
 				resume: params.resume,
 				strategy: params.strategy as StrategyName | undefined,
